@@ -1,0 +1,102 @@
+#This script adds 50 users in various OUs and groups according to the imported csv 
+#Created by Dominic co-created by Micahel P. Completion date: 4/13/2026
+#To run the script: simply press ctrl a, crtl c, open powershell, press ctrl v, and press enter. 
+
+#Import active directory
+Import-Module ActiveDirectory
+
+# Import CSV
+$ADUsers = Import-Csv -Path E:\MOCK_DATA.csv 
+
+#This is displays the imported table in alphabetical order by first name. Confirms csv is being imported.-> Import-Csv -Path E:\MOCK_DATA.csv | Sort-Object -Property first_name
+#$ADUsers | Format-Table
+
+#I understand it would be more efficient to use loops for both of the following actions but my main goal was functioanlity. 
+    
+#Creates OUs with the New-ADOrganizationalUnit command and names them according to the csv file. ErrorAction prevents duplicates from being created and Silentlycontinue makes it so the command doesn't tell me if I'm trying to create an object that already exists, keeping my console pane . The path specifices the domain they are created in. 
+
+New-ADOrganizationalUnit -Name "Administration" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+New-ADOrganizationalUnit -Name "HR" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+New-ADOrganizationalUnit -Name "Marketing" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+New-ADOrganizationalUnit -Name "Sales" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+New-ADOrganizationalUnit -Name "RandD" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+New-ADOrganizationalUnit -Name "IT" -ErrorAction SilentlyContinue -Path "DC=DomDomain, DC=xyz"
+
+#Creates Groups with the New-ADGroup command and names them according to the csv file. I made them security groups with a global group scope. The path specifies the OU and domain they are created in. 
+New-ADGroup -Name "OfficePeeps" -GroupCategory Security -GroupScope Global -Path "OU=Administration,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "Creatives" -GroupCategory Security -GroupScope Global -Path "OU=RandD,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "TimeCheckers" -GroupCategory Security -GroupScope Global -Path "OU=HR,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "MoneyPeeps" -GroupCategory Security -GroupScope Global -Path "OU=Administration,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "Scammers" -GroupCategory Security -GroupScope Global -Path "OU=Marketing,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "Sellers" -GroupCategory Security -GroupScope Global -Path "OU=Sales,DC=DomDomain,DC=xyz"
+New-ADGroup -Name "Genius" -GroupCategory Security -GroupScope Global -Path "OU=IT,DC=DomDomain,DC=xyz"
+
+
+foreach ($User in $ADUsers)#This loops through each row of the csv and assigns the data to variables       
+{
+    #The format is $LDAPname = $User.common name in CSV file
+    #The variables that aren't listed within the CSV are created with a combination of variables. Ex: $DisplayName 
+
+            
+
+    $Displayname = $User.first_name.substring(0,1) + "" + $User.last_name # takes the first inital and concatenates it with the last name of each user              
+
+    $givenName = $User.first_name #assigns the $givenName variable to the data in first_name column                
+
+    $sn = $User.last_name #assigns the $sn variable to the data in the last_name column
+
+    $telephoneNumber = $User.phone # assigns the $telephoneNumber variable to the data in the phone column
+
+    $department = $User.department # assigns the $department variable to the data in the department column 
+
+    $ou = $User.OU # assigns the $ou variable to the data in the OU column
+
+    $membership = $User.groupmembership #assigns the $membership variable to the data in the groupmebership column
+
+    $streetAddress = $User.address #assigns the $streetAddress variable to the data in address column
+
+    $st = $User.state # assigns the $st variabble to the data in the state column
+
+    $sAMAccountName = $Displayname #assigns the $sAMAccountName variable the same as the $DisplayName variable           
+
+    $UPN = $DisplayName + "@DomDomain.xyz"  #concatenates @DomDomain.xyz to the end of teh $DisplayName variable to create the UPN                        
+
+    $Password = $User.Password #assigns the $password variable to teh data in the password column  
+          
+
+#All of these write-host commands display the respective data for each user being created. 
+
+    Write-Host "DisplayName: '$Displayname'" 
+
+    Write-Host "SamAccountName: '$sAMAccountName'" 
+
+    Write-Host "UPN: '$UPN'" 
+
+    Write-Host "first_name: '$givenName'" 
+
+    Write-Host "last_name: '$sn'" 
+
+    Write-Host "phone: $telephoneNumber" 
+
+    Write-Host "department: '$department'" 
+
+    Write-Host "OU: '$ou'" 
+
+    Write-Host "membership: $membership" 
+
+    Write-Host "address: '$streetaddress'" 
+
+    Write-Host "state: '$st'" 
+
+    Write-Host " "
+
+  
+
+    #The New-ADUser parameters have to match the variables up top. For example. the parameter for -GivenName has to match the LDAP name up top, that being $givenName. Users are automatically put into their respective OUs with this command as well. 
+    
+New-ADUser -Name $Displayname -DisplayName $Displayname -SamAccountName $sAMAccountName -UserPrincipalName $UPN -GivenName "$givenName" -Surname "$sn" -MobilePhone "$telephoneNumber" -Department "$department" -StreetAddress "$streetAddress" -State "$st" -AccountPassword (ConvertTo-SecureString "CNSAcnsa1" -AsPlainText -Force) -Enabled $true -Path "OU=$ou,DC=DomDomain,DC=xyz" -ChangePasswordAtLogon $true –PasswordNeverExpires $false -server DI-SVR.DomDomain.xyz              
+
+#The Add-ADGroupMemeber command adds all of the users to their respective groups. 
+
+Add-ADGroupMember -Identity $User.groupmembership -Members $sAMAccountName -ErrorAction SilentlyContinue
+} 

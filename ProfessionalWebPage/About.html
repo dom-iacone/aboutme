@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>About Dominic</title>
+        <link rel="stylesheet" href="Styles.css">
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+         
+        <style>
+            
+            .dropdown{
+                display: flex;
+                flex: 1;
+                flex-direction: column;
+                position: relative;
+                width: 30%;
+                min-height: 650px;
+            }
+
+            .dropcontent{
+                z-index: 0;
+                overflow: hidden;
+                transition: max-height .4s ease;
+                padding: 0 10px;
+                max-height: 0;
+                box-sizing: border-box;
+                flex-grow: 1;
+            }
+
+            .dropcontent.show{
+                max-height: 1100px;
+            }
+
+            .dropbutton{
+                position: relative;
+                z-index: 1;
+                background-color: rgb(69, 70, 70);
+                padding: 10px;
+                color: white;
+                border: 2px solid lightgray;
+                font-size: x-large;
+                width: 100%;
+            }
+
+            p{
+                background-color: rgb(38, 41, 41);
+                color: white;
+                padding: 10px;
+                margin: 0;
+                border-left: 2px solid lightgray;
+                border-right: 2px solid lightgray;
+                line-height: 1.6;
+            }
+            img{
+                margin-top: auto;
+                align-self: center;
+                max-width: 300px;
+                width: 100%;
+                height: auto;
+                
+            }
+
+            .sections{
+                display: flex;
+                justify-content: space-between;
+                gap: 20px;
+                align-items: stretch;
+            }
+        </style>
+
+         <h1>Click each button for details!
+            <ul>
+            <li><a href="Projects.html"><button>Projects</button></a></li>
+            <li><a href="Resume.html"><button>Resume</button></a></li>
+            <li><a href="About.html"><button>About</button></a></li>
+            <li><a href="HomePage.html"><button>Home</button></a></li>
+            </ul>
+        </h1>
+
+        <script> 
+            function toggleDropdown(button){
+                const content = button.nextElementSibling;
+                content.classList.toggle("show");
+            }
+        </script>
+    </head>
+<div class="sections">
+    <div class = "dropdown"> 
+        <button onclick="toggleDropdown(this)" class="dropbutton"> Goals</button>
+        <div class="dropcontent">
+            <p>Start a home lab</p>
+            <p>Code my first game in java</p>
+            <p>Graduate with a 3.6 GPA or higher</p>
+          
+        </div>
+        <img src="ActionShot.JPG" alt="Dominic working on nonsense">
+    </div>  
+    <div class = "dropdown"> 
+        <button onclick="toggleDropdown(this)" class="dropbutton"> Background</button>
+        <div class="dropcontent" style="line-height: 2.0 !important;">
+            <p>I was born in Fredericksburg, Virginia. I was a military kid throughout my childhood, so I never lived anywhere longer than 3 years. One of the duty stations took my family to Louisiana, which I still consider my second home. My father retired in 2019 in Pennsylvania, where I attended highschool and college.</p>
+        </div>
+        <img src="bulldog.jpg" alt="Bulldpg">
+    </div>
+    <div class = "dropdown"> 
+        <button onclick="toggleDropdown(this)" class="dropbutton"> Extracurriculars </button>
+        <div class="dropcontent">
+            <p>Collegiate track athlete at Thaddeus Stevens College of Technology.</p>
+            <p>Outdoorsy &bull; hiking, kyaking, paddleboarding, the beach, running </p>
+            <p>Foody &bull; I love food tours!</p>
+            <p>Movie buff &bull; favorite genre - Distopian Fantasy</p>
+            <p>Favorite music genre - Alternative hip hop</p>
+            <p>Sports enthusiast</p>
+        </div>
+        <img src="running.JPG" alt="Bulldpg">
+    </div>
+</div> 
+</html>
